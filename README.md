@@ -24,7 +24,9 @@
 Переменные окружения: `PORT`, `HOST`, `DATA_DIR`, `SITE_URL` (адрес сайта, например `https://olesya-orlova.com`, нужен для превью ссылок).
 Перед публикацией нужен HTTPS: без него пароль и контакты передаются открыто.
 
-Шрифты: Prata и Golos Text, лицензия SIL Open Font License.
+Варианты главной для сравнения: `/variant-2` и `/variant-3` (файлы `public/variant*`).
+
+Шрифты: Prata, Golos Text, Unbounded и Sofia Sans Extra Condensed, лицензия SIL Open Font License.
 
 ## Версия для GitHub Pages
 

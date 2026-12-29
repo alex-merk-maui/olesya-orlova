@@ -360,6 +360,7 @@ http.createServer(async (req, res) => {
     if (url.startsWith('/api/')) return await handleApi(req, res, url.slice(4));
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Метод не поддерживается.');
     if (url.startsWith('/images/')) return await sendFile(res, IMAGES, url.slice(8), 'public, max-age=86400');
+    if (/^\/variant-[23]$/.test(url)) return await sendFile(res, PUBLIC, url.slice(1) + '.html', 'no-cache');
     if (url === '/admin') return await sendFile(res, PUBLIC, 'admin.html', 'no-cache');
     if (['/', '/account', '/pay'].includes(url) || url.startsWith('/work/')) return await sendPage(res, url);
     return await sendFile(res, PUBLIC, url.slice(1), /^\/(fonts|img)\//.test(url) ? 'public, max-age=86400' : 'no-cache');

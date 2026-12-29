@@ -20,7 +20,7 @@ const GITHUB_RAW = process.env.GITHUB_RAW || 'https://raw.githubusercontent.com'
 const PORT = '4189';
 
 // Версия в адресах скриптов и стилей: после обновления браузер не смешает старые файлы с новыми.
-const assets = await Promise.all(['site.css', 'site.js', 'common.js', 'admin.css', 'admin.js', 'pages-admin.js'].map(async name => [name, await readFile(path.join(ROOT, 'public', name), 'utf8')]));
+const assets = await Promise.all(['site.css', 'site.js', 'common.js', 'admin.css', 'admin.js', 'pages-admin.js', 'variant.js', 'variant-2.css', 'variant-2.js', 'variant-3.css', 'variant-3.js'].map(async name => [name, await readFile(path.join(ROOT, 'public', name), 'utf8')]));
 const VERSION = createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0, 8);
 
 // Прошлую сборку убираем, служебную папку .git не трогаем.
@@ -56,7 +56,7 @@ try {
   const home = await page('/');
   await writeFile(path.join(OUT, 'index.html'), home);
   await writeFile(path.join(OUT, '404.html'), home);
-  for (const name of ['account', 'pay']) await writeFile(path.join(OUT, name + '.html'), await page('/' + name));
+  for (const name of ['account', 'pay', 'variant-2', 'variant-3']) await writeFile(path.join(OUT, name + '.html'), await page('/' + name));
   // Ключ GitHub вводится на этой странице, поэтому чужие скрипты и адреса на ней запрещены.
   const csp = `default-src 'self'; connect-src 'self' ${GITHUB_API}; img-src 'self' blob: data: ${GITHUB_RAW}; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'`;
   await writeFile(path.join(OUT, 'admin.html'), (await page('/admin'))
@@ -65,7 +65,7 @@ try {
   await writeFile(path.join(OUT, '.nojekyll'), '');
   await writeFile(path.join(OUT, 'paintings.json'), JSON.stringify(paintings));
   for (const name of ['fonts', 'img']) await cp(path.join(ROOT, 'public', name), path.join(OUT, name), { recursive: true });
-  for (const [name, code] of assets) await writeFile(path.join(OUT, name), code.replace("'./common.js'", `'./common.js?v=${VERSION}'`));
+  for (const [name, code] of assets) await writeFile(path.join(OUT, name), code.replace(/'\.\/(common|variant)\.js'/g, `'./$1.js?v=${VERSION}'`));
   for (const p of paintings) {
     await writeFile(path.join(OUT, 'work', p.id + '.html'), await page('/work/' + p.id));
     for (const name of new Set([p.image, p.thumb, p.uv, p.uvThumb].filter(Boolean))) {
