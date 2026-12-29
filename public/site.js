@@ -1,4 +1,4 @@
-import { $, el, formatPrice, onSubmit, request } from './common.js';
+import { $, BASE, ORDERS_EMAIL, el, formatPrice, onSubmit, request } from './common.js';
 
 const FIRST = matchMedia('(max-width: 600px)').matches ? 5 : 9; // сколько картин раздела видно до кнопки «Show all»
 const NAMES = { day: 'daylight', sunset: 'sunset', deep: 'deep', neon: 'after dark' };
@@ -15,7 +15,7 @@ history.scrollRestoration = 'manual';
 /* ---------- Картины ---------- */
 
 function frame(p, large) {
-  const pick = (big, small) => '/images/' + (large ? big : small ?? big);
+  const pick = (big, small) => BASE + '/images/' + (large ? big : small ?? big);
   const node = el('span', { className: 'frame' },
     el('img', { src: pick(p.image, p.thumb), alt: p.title, loading: large ? 'eager' : 'lazy' }),
     p.uv && el('img', { className: 'uv', src: pick(p.uv, p.uvThumb), alt: '', loading: large ? 'eager' : 'lazy' }));
@@ -29,7 +29,7 @@ function status(p) {
 }
 
 function card(p) {
-  const node = el('a', { className: 'card', href: '/work/' + p.id },
+  const node = el('a', { className: 'card', href: BASE + '/work/' + p.id },
     frame(p), el('h3', { textContent: p.title }), el('p', {}, p.size && el('span', { textContent: p.size }), el('span', { textContent: status(p) })));
   node.style.setProperty('--r', p.width / p.height);
   node.dataset.id = p.id;
@@ -47,7 +47,7 @@ function renderWalls() {
       onclick: () => { expanded.add(category); renderWalls(); wall.children[FIRST]?.focus({ preventScroll: true }); },
     })));
     wall.closest('section').hidden = !all.length;
-    document.querySelector(`.bar a[href="/#${category}"]`).hidden = !all.length;
+    document.querySelector(`.bar a[href$="/#${category}"]`).hidden = !all.length;
   }
 }
 
@@ -124,7 +124,7 @@ function setCart(next) {
 function renderCart() {
   const items = inCart();
   $('cart-items').replaceChildren(...items.map(({ painting: p, kind, price }) => el('li', {},
-    el('img', { src: '/images/' + (p.thumb ?? p.image), alt: '' }),
+    el('img', { src: BASE + '/images/' + (p.thumb ?? p.image), alt: '' }),
     el('div', {}, el('p', { textContent: p.title }), el('p', { className: 'hint', textContent: (kind === 'print' ? 'Print, ' : 'Original, ') + (price ? formatPrice(price) : 'price on request') })),
     el('button', {
       className: 'link', textContent: 'Remove', ariaLabel: `Remove ${p.title} from cart`,
@@ -146,8 +146,25 @@ $('open-cart').onclick = () => { renderCart(); cart.showModal(); };
 $('close-cart').onclick = () => cart.close();
 cart.addEventListener('click', e => { if (e.target === cart) cart.close(); });
 
+// Без сервера заказ не сохраняется: открываем готовое письмо и даём скопировать текст, если почта не открылась.
+function writeEmail(note, subject, fields, rows = []) {
+  const body = [...rows, ...rows.length ? [''] : [], ...fields.filter(([, value]) => value).map(([name, value]) => `${name}: ${value}`)].join('\n');
+  const copy = el('button', { type: 'button', className: 'link', textContent: 'Copy the text', onclick: async () => {
+    try { await navigator.clipboard.writeText(body); copy.textContent = 'Copied'; } catch { copy.replaceWith(el('span', { className: 'letter', textContent: body })); }
+  } });
+  note.replaceChildren(`Not sent yet. Press Send in the email that opens. If no email opened, write to ${ORDERS_EMAIL}. `, copy);
+  location.href = `mailto:${ORDERS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replaceAll('\n', '\r\n'))}`;
+}
+
 onSubmit($('order'), async form => {
   const items = inCart();
+  if (ORDERS_EMAIL) {
+    writeEmail($('cart-note'), 'Order from the website',
+      [['Name', form.name.value], ['Contact', form.contact.value], ['Delivery country', form.country.value], ['Comment', form.comment.value]],
+      items.map(({ painting: p, kind, price }) => `${p.title}, ${kind}, ${price ? formatPrice(price) : 'price on request'}\n${location.origin}${BASE}/work/${p.id}`));
+    $('cart-title').focus();
+    return;
+  }
   try {
     const { number } = await request('POST', '/orders', {
       ...Object.fromEntries(new FormData(form)),
@@ -172,6 +189,7 @@ onSubmit($('order'), async form => {
 
 onSubmit($('commission-form'), async form => {
   $('commission-note').textContent = '';
+  if (ORDERS_EMAIL) return writeEmail($('commission-note'), 'A painting to order', [['Name', form.name.value], ['Contact', form.contact.value], ['Request', form.comment.value]]);
   await request('POST', '/orders', { ...Object.fromEntries(new FormData(form)), commission: true });
   form.reset();
   $('commission-note').textContent = 'Thank you. Your request is with Olesya, and she will reply to you soon.';
@@ -193,7 +211,7 @@ function buyButton(p, kind, label, ghost) {
 
 function renderWork() {
   const p = shown;
-  const back = el('a', { className: 'back', href: p ? '/#' + p.category : '/', textContent: 'All paintings' });
+  const back = el('a', { className: 'back', href: BASE + (p ? '/#' + p.category : '/'), textContent: 'All paintings' });
   if (!p) return work.replaceChildren(back, el('p', { className: 'empty', textContent: 'This painting is no longer on the site.' }));
   const print = p.printPrice ? `Order a print, ${formatPrice(p.printPrice)}` : 'Order a print';
   const lamp = p.uv && document.querySelector('#neon .switch').cloneNode(true);
@@ -208,13 +226,14 @@ function renderWork() {
       el('div', { className: 'actions' },
         !p.sold && buyButton(p, 'original', p.price ? 'Add to cart' : 'Request this painting'),
         p.prints && buyButton(p, 'print', print, !p.sold)),
-      el('p', { className: 'hint' }, p.sold ? 'The original has found a home. ' : 'Want another size? ', el('a', { href: '/#commission', textContent: 'Commission a similar painting' })))));
+      el('p', { className: 'hint' }, p.sold ? 'The original has found a home. ' : 'Want another size? ', el('a', { href: BASE + '/#commission', textContent: 'Commission a similar painting' })))));
   refreshButtons();
 }
 
 /* ---------- Переходы ---------- */
 
-const openId = () => location.pathname.startsWith('/work/') ? location.pathname.slice(6) : null;
+const WORK = BASE + '/work/';
+const openId = () => location.pathname.startsWith(WORK) ? location.pathname.slice(WORK.length).replace(/(\.html|\/)$/, '') : null;
 
 function show() {
   const id = openId();
@@ -256,7 +275,7 @@ let path = location.pathname;
 document.addEventListener('click', e => {
   const link = e.target.closest('a');
   if (!link || link.origin !== location.origin || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  if (link.pathname !== '/' && !link.pathname.startsWith('/work/')) return;
+  if (link.pathname !== BASE + '/' && !link.pathname.startsWith(WORK)) return;
   // Внутри главной ссылки на разделы обрабатывает сам браузер.
   if (link.pathname === location.pathname && link.hash) return;
   e.preventDefault();
