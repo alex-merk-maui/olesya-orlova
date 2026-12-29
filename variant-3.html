@@ -4,19 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#141d26">
 <title>Olesya Orlova, ocean paintings</title>
 <meta name="base" content="/olesya-orlova">
 <meta name="orders-email" content="o.orlova.art@gmail.com">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/olesya-orlova/variant-3.css?v=bb953979">
+<link rel="preload" href="/olesya-orlova/fonts/tenor-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/olesya-orlova/variant-3.css?v=7805cb43">
 </head>
 <body>
-<a class="skip" href="#paintings">Skip to paintings</a>
+<a class="skip" href="#day">Skip to paintings</a>
 <header>
-  <h1>Olesya Orlova</h1>
-  <p>Oil paintings of the ocean</p>
-  <nav aria-label="Paintings" id="series">
-    <a href="#selected">Selected</a>
+  <nav aria-label="Paintings">
     <a href="#day">Daylight</a>
     <a href="#sunset">Sunset</a>
     <a href="#deep">The deep</a>
@@ -30,24 +29,48 @@
   </nav>
 </header>
 <main>
-  <section id="paintings" aria-label="Paintings" tabindex="-1"></section>
+  <section class="hero">
+    <div id="lead"></div>
+    <div class="name">
+      <h1>Olesya <span>Orlova</span></h1>
+      <p>Oil paintings of the ocean</p>
+    </div>
+  </section>
+
+  <section class="series" id="day">
+    <div class="head"><h2>Daylight</h2><p>Palms, poppies and old streets in full sun.</p></div>
+    <div class="wall" data-category="day"></div>
+  </section>
+  <section class="series" id="sunset">
+    <div class="head"><h2>Sunset</h2><p>The last half hour of the day, when the water takes over the colours of the sky.</p></div>
+    <div class="wall" data-category="sunset"></div>
+  </section>
+  <section class="series" id="deep">
+    <div class="head"><h2>The deep</h2><p>Humpback whales, a few metres under the surface.</p></div>
+    <div class="wall" data-category="deep"></div>
+  </section>
+  <section class="series" id="neon">
+    <div class="head"><h2>After dark</h2><div><p>Fluorescent paint. Under ultraviolet light these paintings glow.</p><button id="lamp" aria-pressed="false">Turn off the lights</button></div></div>
+    <div class="wall" data-category="neon"></div>
+  </section>
+
   <section id="about">
-    <img src="/olesya-orlova/img/olesya.jpg" alt="Olesya Orlova painting at an easel on a beach" width="1500" height="1458" loading="lazy">
     <div>
       <h2>About Olesya</h2>
       <p>Olesya was born in Belarus, into an artist’s family, and has painted since 2006. She trained at the Stroganov Academy in Moscow and the Repin Academy in Saint Petersburg.</p>
       <p>Her paintings hang in private collections in Italy, the USA, Germany, South Korea, China and other countries.</p>
       <p><a href="/olesya-orlova/#about">Exhibitions, awards and press</a></p>
     </div>
+    <img src="/olesya-orlova/img/olesya.jpg" alt="Olesya Orlova painting at an easel on a beach" width="1500" height="1458" loading="lazy">
   </section>
   <section id="order">
     <h2>Commission a painting</h2>
     <p>A place you love, or a larger version of a painting you saw here.</p>
-    <p><a href="/olesya-orlova/#commission">Describe your painting</a></p>
+    <a class="button" href="/olesya-orlova/#commission">Describe your painting</a>
     <p class="contacts"><a href="mailto:o.orlova.art@gmail.com">o.orlova.art@gmail.com</a> <a href="tel:+18082680505">+1 (808) 268-0505</a> <a href="https://www.instagram.com/orlova.artist">Instagram</a></p>
   </section>
 </main>
 <nav class="versions" aria-label="Design versions"><span>Version</span> <a href="/olesya-orlova/">1</a> <a href="/olesya-orlova/variant-2">2</a> <a href="/olesya-orlova/variant-3" aria-current="page">3</a></nav>
-<script type="module" src="/olesya-orlova/variant-3.js?v=bb953979"></script>
+<script type="module" src="/olesya-orlova/variant-3.js?v=7805cb43"></script>
 </body>
 </html>

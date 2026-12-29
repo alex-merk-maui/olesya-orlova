@@ -1,4 +1,4 @@
-import { $, BASE, ORDERS_EMAIL, el, formatPrice, onSubmit, request } from './common.js?v=bb953979';
+import { $, BASE, ORDERS_EMAIL, el, formatPrice, onSubmit, request } from './common.js?v=7805cb43';
 
 const FIRST = matchMedia('(max-width: 600px)').matches ? 5 : 9; // сколько картин раздела видно до кнопки «Show all»
 const NAMES = { day: 'daylight', sunset: 'sunset', deep: 'deep', neon: 'after dark' };

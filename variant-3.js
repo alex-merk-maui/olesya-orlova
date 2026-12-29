@@ -1,28 +1,43 @@
-import { $, el, request } from './common.js?v=bb953979';
-import { calm, image, status, work } from './variant.js?v=bb953979';
+import { $, el, request } from './common.js?v=7805cb43';
+import { image, status, work } from './variant.js?v=7805cb43';
 
 const paintings = await request('GET', '/paintings');
-const SELECTED = ['turquoise-evening', 'silver-noon', 'wide-sky-quiet-water', 'mother-and-calf', 'mountains', 'soft-shore'];
-const picked = SELECTED.map(id => paintings.find(p => p.id === id)).filter(Boolean);
-const lists = { selected: picked.length ? picked : paintings.slice(0, 6) };
-for (const p of paintings) (lists[p.category] ??= []).push(p);
+const FIRST = 6; // столько картин раздела видно сразу, остальные открывает кнопка
 
-const wall = $('paintings'), links = [...$('series').children];
-for (const link of links) link.hidden = !lists[link.hash.slice(1)];
+const lead = paintings.find(p => p.id === 'only-forward') ?? paintings.find(p => p.category === 'deep') ?? paintings[0];
+if (lead) $('lead').append(el('a', { href: work(lead) }, el('img', { src: image(lead.image), alt: `${lead.title}, a painting by Olesya Orlova`, width: lead.width, height: lead.height })));
 
-function show(name) {
-  for (const link of links) link.hash === '#' + name ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
-  wall.classList.toggle('many', name !== 'selected');
-  wall.replaceChildren(...lists[name].map((p, i) => el('a', { href: work(p) },
-    el('img', { alt: '', width: p.width, height: p.height, loading: i < 2 ? 'eager' : 'lazy', src: image(name === 'selected' ? p.image : p.thumb ?? p.image) }),
-    el('p', { textContent: [p.title, p.size, status(p)].filter(Boolean).join(', ') }))));
+function card(p) {
+  const link = el('a', { className: 'card', href: work(p) },
+    el('span', { className: 'art' },
+      el('img', { src: image(p.image), alt: '', loading: 'lazy' }),
+      p.uv && el('img', { className: 'uv', src: image(p.uv), alt: '', loading: 'lazy' })),
+    el('span', { className: 'label' }, el('span', { textContent: p.title }), el('span', { textContent: [p.size, status(p)].filter(Boolean).join(', ') })));
+  link.style.setProperty('--r', p.width / p.height);
+  return link;
 }
-const asked = () => location.hash.slice(1);
-addEventListener('hashchange', () => {
-  if (!Object.hasOwn(lists, asked())) return;
-  show(asked());
-  // На телефоне список начинается под меню, поэтому прокручиваем к началу страницы, а не к картинам.
-  scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
-});
-show(Object.hasOwn(lists, asked()) ? asked() : 'selected');
-if (['about', 'order'].includes(asked())) $(asked()).scrollIntoView();
+
+for (const wall of document.querySelectorAll('.wall')) {
+  const list = paintings.filter(p => p.category === wall.dataset.category);
+  wall.closest('section').hidden = !list.length;
+  // Одну-две последние картины за кнопку не прячем.
+  const shown = list.length > FIRST + 2 ? FIRST : list.length;
+  wall.append(...list.slice(0, shown).map(card));
+  if (shown === list.length) continue;
+  const all = el('button', { className: 'all', textContent: `Show all ${list.length} paintings` });
+  all.onclick = () => {
+    const rest = list.slice(shown).map(card);
+    for (const node of rest) node.classList.add('new');
+    wall.append(...rest);
+    all.remove();
+    rest[0].focus({ preventScroll: true });
+  };
+  wall.after(all);
+}
+
+const lamp = $('lamp');
+lamp.onclick = () => {
+  const off = document.body.classList.toggle('night');
+  lamp.ariaPressed = String(off);
+  lamp.textContent = off ? 'Turn on the lights' : 'Turn off the lights';
+};

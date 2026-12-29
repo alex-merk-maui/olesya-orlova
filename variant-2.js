@@ -1,11 +1,11 @@
-import { $, el, request } from './common.js?v=bb953979';
-import { calm, dragScroll, image, status, work } from './variant.js?v=bb953979';
+import { $, el, request } from './common.js?v=7805cb43';
+import { calm, dragScroll, image, status, work } from './variant.js?v=7805cb43';
 
 const paintings = await request('GET', '/paintings');
 
 /* ---------- Первый экран: картины сменяют друг друга ---------- */
 
-const PICK = ['turquoise-evening', 'wide-sky-quiet-water', 'mountains', 'silver-noon', 'soft-shore'];
+const PICK = ['turquoise-evening', 'three-palms-above-the-bay', 'silver-noon', 'motherly-love', 'lava-rock-cove'];
 const picked = PICK.map(id => paintings.find(p => p.id === id)).filter(Boolean);
 const show = picked.length ? picked : paintings.slice(0, 6);
 const stage = $('stage');

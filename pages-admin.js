@@ -1,6 +1,6 @@
 // Управление для GitHub Pages. Правки копятся в браузере, «Опубликовать» сохраняет их одним коммитом в ветку gh-pages.
 // Открыть страницу может любой, а изменить сайт — только владелец ключа GitHub с правом записи.
-import { $, BASE, el, imageUrls, meta, onSubmit, useBackend } from './common.js?v=bb953979';
+import { $, BASE, el, imageUrls, meta, onSubmit, useBackend } from './common.js?v=7805cb43';
 
 const REPO = meta('github'), API = meta('github-api') + '/repos/' + REPO, RAW = meta('github-raw') + '/' + REPO;
 const BRANCH = 'gh-pages';
