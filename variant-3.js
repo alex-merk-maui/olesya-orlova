@@ -1,5 +1,5 @@
-import { $, el, request } from './common.js?v=beb99759';
-import { image, status, work } from './variant.js?v=beb99759';
+import { $, el, request } from './common.js?v=a0406cbf';
+import { image, status, work } from './variant.js?v=a0406cbf';
 
 const paintings = await request('GET', '/paintings');
 const FIRST = 6; // столько картин раздела видно сразу, остальные открывает кнопка

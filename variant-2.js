@@ -1,7 +1,22 @@
-import { $, el, request } from './common.js?v=beb99759';
-import { calm, dragScroll, image, status, work } from './variant.js?v=beb99759';
+import { $, el, request } from './common.js?v=a0406cbf';
+import { calm, dragScroll, image, status, work } from './variant.js?v=a0406cbf';
 
 const paintings = await request('GET', '/paintings');
+
+/* ---------- Рама: белая у светлых картин, тёмная у тёмных ---------- */
+
+const pixels = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixels.canvas.width = pixels.canvas.height = 16;
+
+// Воспринимаемая яркость от 0 до 255, средняя по картине.
+function brightness(img) {
+  pixels.drawImage(img, 0, 0, 16, 16);
+  const { data } = pixels.getImageData(0, 0, 16, 16);
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) sum += Math.sqrt(.299 * data[i] ** 2 + .587 * data[i + 1] ** 2 + .114 * data[i + 2] ** 2);
+  return sum / 256;
+}
+const isDark = (p, img) => p.category === 'deep' || p.category === 'neon' || brightness(img) < 112;
 
 /* ---------- Первый экран: картины сменяют друг друга ---------- */
 
@@ -17,6 +32,7 @@ async function turn() {
   const img = el('img', { src: image(p.image), alt: p.title });
   await img.decode().catch(() => {});
   if (index !== current) return;
+  img.classList.toggle('dark', isDark(p, img));
   for (const old of stage.children) {
     if (calm) { old.remove(); continue; }
     old.classList.add('leaving');
@@ -42,10 +58,10 @@ for (const rail of document.querySelectorAll('.rail')) {
   const list = paintings.filter(p => p.category === rail.dataset.category);
   rail.closest('section').hidden = !list.length;
   rail.append(...list.map(p => {
-    const card = el('a', { className: 'card', href: work(p) },
-      el('span', { className: 'art' },
-        el('img', { src: image(p.thumb ?? p.image), alt: '', loading: 'lazy', draggable: false }),
-        p.uv && el('img', { className: 'uv', src: image(p.uvThumb ?? p.uv), alt: '', loading: 'lazy', draggable: false })),
+    const art = el('span', { className: 'art' },
+      el('img', { src: image(p.thumb ?? p.image), alt: '', loading: 'lazy', draggable: false, onload: e => art.classList.toggle('dark', isDark(p, e.target)) }),
+      p.uv && el('img', { className: 'uv', src: image(p.uvThumb ?? p.uv), alt: '', loading: 'lazy', draggable: false }));
+    const card = el('a', { className: 'card', href: work(p) }, art,
       el('strong', { textContent: p.title }), el('span', { textContent: [p.size, status(p)].filter(Boolean).join(', ') }));
     card.style.setProperty('--r', p.width / p.height);
     return card;

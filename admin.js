@@ -1,4 +1,4 @@
-import { $, el, formatPrice, imageUrl, meta, onSubmit, request } from './common.js?v=beb99759';
+import { $, el, formatPrice, imageUrl, meta, onSubmit, request } from './common.js?v=a0406cbf';
 
 const SECTIONS = { day: 'День', sunset: 'Закат', deep: 'Глубина', neon: 'Неон' };
 let paintings = [], orders = [];
