@@ -1,4 +1,4 @@
-import { $, el, formatPrice, onSubmit, request } from './common.js';
+import { $, el, formatPrice, imageUrl, meta, onSubmit, request } from './common.js';
 
 const SECTIONS = { day: 'День', sunset: 'Закат', deep: 'Глубина', neon: 'Неон' };
 let paintings = [], orders = [];
@@ -64,7 +64,7 @@ function paintingRow(p) {
       Object.assign(p, await request('PATCH', '/admin/paintings/' + p.id, { price: next }));
       field.classList.add('saved');
       setTimeout(() => field.classList.remove('saved'), 1200);
-      say(p.price === null ? 'Теперь цена по запросу' : 'Цена сохранена');
+      say(p.price === null ? 'Теперь цена по запросу' : 'Цена изменена');
     });
     input.value = groupDigits(p.price);
     if (!ok) input.focus();
@@ -80,7 +80,7 @@ function paintingRow(p) {
   };
 
   const row = el('li', {},
-    el('img', { src: '/images/' + (p.thumb ?? p.image), alt: '', loading: 'lazy' }),
+    el('img', { src: imageUrl(p.thumb ?? p.image), alt: '', loading: 'lazy' }),
     el('div', {}, el('p', { textContent: p.title }),
       el('p', { className: 'muted', textContent: [SECTIONS[p.category], p.size, p.prints && 'есть принты'].filter(Boolean).join(', ') }),
       p.draftTitle && el('p', { className: 'draft', textContent: 'Рабочее название, проверьте' })),
@@ -90,7 +90,7 @@ function paintingRow(p) {
       el('button', { className: 'quiet', textContent: 'Изменить', ariaLabel: `Изменить «${p.title}»`, onclick: () => openEditor(p) }),
       el('button', {
         className: 'quiet', textContent: 'Удалить', ariaLabel: `Удалить «${p.title}»`,
-        onclick: () => askDelete(`Удалить «${p.title}»?`, 'Картина и её изображение исчезнут с сайта. Вернуть их не получится.', async () => {
+        onclick: () => askDelete(`Удалить «${p.title}»?`, meta('github') ? 'Картина и её фото исчезнут с сайта после публикации.' : 'Картина и её изображение исчезнут с сайта. Вернуть их не получится.', async () => {
           await request('DELETE', '/admin/paintings/' + p.id);
           paintings = paintings.filter(x => x !== p);
           say('Картина удалена');
@@ -134,7 +134,7 @@ function openEditor(p) {
   for (const name of ['image', 'uv']) {
     slots[name].chosen = null;
     slots[name].turn++;
-    showPreview(name, p?.[name] && '/images/' + p[name]);
+    showPreview(name, p?.[name] && imageUrl(p[name]));
   }
   $('editor').showModal();
 }
@@ -209,7 +209,7 @@ onSubmit($('painting-form'), async form => {
   else paintings.unshift(await request('POST', '/admin/paintings', data));
   $('editor').close();
   renderPaintings();
-  say(editing ? 'Изменения сохранены' : 'Картина добавлена на сайт');
+  say(editing ? 'Картина изменена' : 'Картина добавлена');
 });
 
 /* ---------- Заказы ---------- */
