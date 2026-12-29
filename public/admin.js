@@ -275,6 +275,7 @@ async function start() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   $('tabs').hidden = !session.admin;
   $('login').hidden = session.admin;
+  $('logout').hidden = session.open;
   if (!session.admin) {
     $('paintings').hidden = $('orders').hidden = true;
     paintings = orders = [];

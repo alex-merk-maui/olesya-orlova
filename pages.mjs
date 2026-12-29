@@ -28,6 +28,7 @@ try {
     return res;
   };
   const page = async url => (await (await get(url)).text())
+    .replace(/\s*<a class="to-admin".*?<\/a>/, '') // управления в этой версии нет
     .replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`)
     .replace('</title>', `</title>\n<meta name="base" content="${BASE}">\n<meta name="orders-email" content="${EMAIL}">`)
     .replace('>Send order<', '>Write the order email<').replace('>Send to Olesya<', '>Write the email<');

@@ -86,7 +86,11 @@ function limit(req, action, max, windowMs) {
 }
 
 const sessionToken = req => /(?:^|;\s*)session=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1];
-const isAdmin = req => (sessions.get(sessionToken(req)) ?? 0) > Date.now();
+// Временный режим без пароля: node server.js --open-admin. Действует только на самом компьютере с магазином.
+// Не включать на сервере: за прокси все посетители могут выглядеть местными.
+const OPEN_ADMIN = process.argv.includes('--open-admin');
+const isOpen = req => OPEN_ADMIN && isLocal(req);
+const isAdmin = req => isOpen(req) || (sessions.get(sessionToken(req)) ?? 0) > Date.now();
 
 function requireAdmin(req) {
   if (!isAdmin(req)) throw new HttpError(401, 'Войдите ещё раз.');
@@ -223,7 +227,7 @@ const api = {
     });
   },
 
-  'GET /admin/session': req => ({ admin: isAdmin(req), needsSetup: !db.admin, canSetup: isLocal(req) }),
+  'GET /admin/session': req => ({ admin: isAdmin(req), open: isOpen(req), needsSetup: !db.admin, canSetup: isLocal(req) }),
 
   'POST /admin/setup': async (req, res) => {
     if (!isLocal(req)) throw new HttpError(403, 'Первый пароль можно задать только на компьютере, где запущен магазин.');
@@ -363,4 +367,4 @@ http.createServer(async (req, res) => {
     if (status === 413) res.setHeader('Connection', 'close');
     sendJson(res, { error: status === 500 ? 'Ошибка на сервере. Попробуйте ещё раз.' : err.message, code: status === 500 ? undefined : err.code }, status);
   }
-}).listen(PORT, HOST, () => console.log(`Сайт: http://${HOST}:${PORT}  Управление: http://${HOST}:${PORT}/admin`));
+}).listen(PORT, HOST, () => console.log(`Сайт: http://${HOST}:${PORT}  Управление: http://${HOST}:${PORT}/admin${OPEN_ADMIN ? ' (без пароля, только с этого компьютера)' : ''}`));
