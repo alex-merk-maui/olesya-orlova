@@ -11,15 +11,24 @@ export function el(tag, props = {}, ...children) {
 }
 
 // Версия без сервера (GitHub Pages, собирает pages.mjs): сайт лежит в подпапке, заказы уходят письмом.
-const meta = name => document.querySelector(`meta[name="${name}"]`)?.content ?? '';
+export const meta = name => document.querySelector(`meta[name="${name}"]`)?.content ?? '';
 export const BASE = meta('base');
 export const ORDERS_EMAIL = meta('orders-email');
+
+// Адреса фото, которых ещё нет на самом сайте (управление на GitHub Pages).
+export const imageUrls = new Map();
+export const imageUrl = name => imageUrls.get(name) ?? BASE + '/images/' + name;
+
+// На GitHub Pages сервера нет: запросы управления выполняет pages-admin.js.
+let backend = null;
+export const useBackend = handler => { backend = handler; };
 
 const english = document.documentElement.lang === 'en';
 const OFFLINE = english ? 'No connection. Check your internet and try again.' : 'Нет связи с сайтом. Проверьте подключение и попробуйте ещё раз.';
 const FAILED = english ? 'Something went wrong. Please try again.' : 'Что-то пошло не так. Попробуйте ещё раз.';
 
 export async function request(method, path, body) {
+  if (backend) return backend(method, path, body);
   const form = body instanceof FormData;
   let res;
   try {
