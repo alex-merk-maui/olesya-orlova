@@ -2,10 +2,10 @@
 @font-face { font-family: Golos; src: url(fonts/golos-text-latin-400-normal.woff2); font-display: swap; }
 @font-face { font-family: Golos; font-weight: 600; src: url(fonts/golos-text-latin-600-normal.woff2); font-display: swap; }
 
-/* У каждого раздела свой глубокий цвет стены, картины висят на ней в светлых рамах */
+/* У каждого раздела свой глубокий цвет стены, светлые картины висят на ней в белых рамах, тёмные в тёмных */
 @property --tone { syntax: "<color>"; inherits: true; initial-value: #17495a; }
 @property --ink { syntax: "<color>"; inherits: true; initial-value: #fff; }
-:root { color-scheme: dark; --frame: clamp(8px, .9vw, 14px); --mat: #faf8f4; --edge: clamp(16px, 4vw, 64px); --ease: cubic-bezier(.22, .8, .2, 1); }
+:root { color-scheme: dark; --frame: clamp(3px, .35vw, 5px); --edge: clamp(16px, 4vw, 64px); --ease: cubic-bezier(.22, .8, .2, 1); }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 body { background: var(--tone); color: var(--ink); font: 1.0625rem/1.6 Golos, system-ui, sans-serif; overflow-x: clip; }
 body[data-tone="day"] { --tone: #22503f; }
@@ -37,7 +37,7 @@ header a:hover { text-decoration: underline; }
 .hero-text p { max-width: 34ch; font-size: 1.1875rem; }
 .stage { position: relative; height: min(66svh, 52vw); }
 .stage img { position: absolute; left: 0; bottom: 0; max-width: 100%; max-height: 100%; }
-.stage img, .card .art { border: var(--frame) solid var(--mat); box-shadow: 0 2px 5px #0005, 0 22px 44px #0006; }
+.stage img, .card .art { border: var(--frame) solid #fff; box-shadow: 0 2px 5px #0005, 0 22px 44px #0006; }
 .caption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 24px; margin-top: 22px; }
 .caption div { display: flex; gap: 22px; }
 
@@ -47,6 +47,7 @@ header a:hover { text-decoration: underline; }
 .rail { display: flex; gap: clamp(20px, 2.6vw, 44px); padding: 44px var(--edge) 56px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
 .rail:focus-visible { outline-offset: -6px; }
 .rail.dragging { cursor: grabbing; user-select: none; }
+.stage .dark, .card .dark { border-color: #090c13; }
 .card { --h: clamp(230px, 50svh, 500px); flex: none; width: calc((var(--h) - 2 * var(--frame)) * var(--r) + 2 * var(--frame)); text-decoration: none; }
 .card .art { position: relative; display: block; height: var(--h); overflow: hidden; }
 .card img { width: 100%; height: 100%; }
