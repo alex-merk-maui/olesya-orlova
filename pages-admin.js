@@ -69,7 +69,13 @@ const find = id => {
 function change(id, fields) {
   find(id);
   if (added.has(id)) Object.assign(added.get(id), fields);
-  else changed.set(id, { ...changed.get(id), ...fields });
+  else {
+    // Значение вернули к опубликованному — это уже не правка.
+    const original = published.find(p => p.id === id);
+    const left = Object.entries({ ...changed.get(id), ...fields }).filter(([name, value]) => value !== original[name]);
+    if (left.length) changed.set(id, Object.fromEntries(left));
+    else changed.delete(id);
+  }
   showCount();
   return find(id);
 }
