@@ -8,16 +8,6 @@ export const status = p => p.sold ? (p.prints ? 'Sold, prints available' : 'Sold
 
 try { $('count').textContent = JSON.parse(localStorage.getItem('cart'))?.length || 0; } catch {}
 
-// Вызывает frame(время, шаг) на каждом кадре, пока элемент на экране.
-export function animate(element, frame) {
-  let id = 0, last = 0;
-  const tick = now => { frame(now / 1000, Math.min(.033, (now - last) / 1000)); last = now; id = requestAnimationFrame(tick); };
-  new IntersectionObserver(([entry]) => {
-    cancelAnimationFrame(id);
-    if (entry.isIntersecting) { last = performance.now(); id = requestAnimationFrame(tick); }
-  }).observe(element);
-}
-
 export function dragScroll(rail) {
   let start = null, moved = false;
   rail.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { start = { x: e.clientX, left: rail.scrollLeft }; moved = false; } });

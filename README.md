@@ -26,7 +26,7 @@
 
 Варианты главной для сравнения: `/variant-2` и `/variant-3` (файлы `public/variant*`).
 
-Шрифты: Prata, Golos Text, Unbounded и Sofia Sans Extra Condensed, лицензия SIL Open Font License.
+Шрифты: Prata, Golos Text, Unbounded, лицензия SIL Open Font License.
 
 ## Версия для GitHub Pages
 
