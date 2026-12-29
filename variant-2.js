@@ -1,5 +1,5 @@
-import { $, el, request } from './common.js?v=7805cb43';
-import { calm, dragScroll, image, status, work } from './variant.js?v=7805cb43';
+import { $, el, request } from './common.js?v=beb99759';
+import { calm, dragScroll, image, status, work } from './variant.js?v=beb99759';
 
 const paintings = await request('GET', '/paintings');
 

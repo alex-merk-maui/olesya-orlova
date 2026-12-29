@@ -1,5 +1,5 @@
 // Общее для вариантов главной: счётчик выбранных картин, подпись цены, перетаскивание ленты мышью.
-import { $, BASE, formatPrice } from './common.js?v=7805cb43';
+import { $, BASE, formatPrice } from './common.js?v=beb99759';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const image = name => BASE + '/images/' + name;

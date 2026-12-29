@@ -1,5 +1,5 @@
-import { $, el, request } from './common.js?v=7805cb43';
-import { image, status, work } from './variant.js?v=7805cb43';
+import { $, el, request } from './common.js?v=beb99759';
+import { image, status, work } from './variant.js?v=beb99759';
 
 const paintings = await request('GET', '/paintings');
 const FIRST = 6; // столько картин раздела видно сразу, остальные открывает кнопка
@@ -9,9 +9,9 @@ if (lead) $('lead').append(el('a', { href: work(lead) }, el('img', { src: image(
 
 function card(p) {
   const link = el('a', { className: 'card', href: work(p) },
-    el('span', { className: 'art' },
+    el('span', { className: 'art' }, el('span', { className: 'picture' },
       el('img', { src: image(p.image), alt: '', loading: 'lazy' }),
-      p.uv && el('img', { className: 'uv', src: image(p.uv), alt: '', loading: 'lazy' })),
+      p.uv && el('img', { className: 'uv', src: image(p.uv), alt: '', loading: 'lazy' }))),
     el('span', { className: 'label' }, el('span', { textContent: p.title }), el('span', { textContent: [p.size, status(p)].filter(Boolean).join(', ') })));
   link.style.setProperty('--r', p.width / p.height);
   return link;
