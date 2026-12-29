@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Управление, Olesya Orlova</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/">Olesya Orlova</a>
+  <nav id="tabs" hidden>
+    <button class="quiet" data-tab="paintings" aria-pressed="true">Картины</button>
+    <button class="quiet" data-tab="orders" aria-pressed="false">Заказы <span id="new-orders"></span></button>
+    <button class="quiet" id="logout">Выйти</button>
+  </nav>
+</header>
+<main>
+  <form id="login" hidden>
+    <h1 id="login-title">Вход</h1>
+    <p id="login-hint" class="muted"></p>
+    <label>Пароль <input type="password" name="password" required></label>
+    <p class="error" role="alert"></p>
+    <button class="primary" type="submit">Войти</button>
+  </form>
+
+  <section id="paintings" hidden>
+    <div class="section-head"><h1>Картины</h1><button id="add" class="primary">Добавить картину</button></div>
+    <ul id="painting-list" class="rows"></ul>
+  </section>
+  <section id="orders" hidden>
+    <div class="section-head"><h1>Заказы</h1></div>
+    <ul id="order-list" class="rows"></ul>
+  </section>
+  <p id="status" role="status"></p>
+</main>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="painting-form">
+    <h2 id="editor-title"></h2>
+    <div class="pair">
+      <label class="drop" id="drop-image">
+        <img alt="" hidden>
+        <span></span>
+        <input type="file" id="file-image" class="visually-hidden" accept="image/*" aria-label="Фото картины">
+      </label>
+      <label class="drop" id="drop-uv">
+        <img alt="" hidden>
+        <span></span>
+        <input type="file" id="file-uv" class="visually-hidden" accept="image/*" aria-label="Фото в ультрафиолете">
+      </label>
+    </div>
+    <label>Название <input name="title" maxlength="120" required></label>
+    <div class="pair">
+      <label>Цена, $ <input name="price" inputmode="numeric" autocomplete="off" placeholder="По запросу"></label>
+      <label>Размер <input name="size" maxlength="60" placeholder="24 × 30 in"></label>
+    </div>
+    <div class="pair">
+      <label>Раздел <select name="category" required>
+        <option value="day">Daylight, день</option>
+        <option value="sunset">Sunset, закат</option>
+        <option value="deep">The deep, глубина</option>
+        <option value="neon">After dark, неон</option>
+      </select></label>
+      <label>Техника <input name="medium" maxlength="120" placeholder="Oil on canvas"></label>
+    </div>
+    <div class="pair">
+      <label class="check"><input type="checkbox" name="prints"> Можно заказать принт</label>
+      <label>Цена принта, $ <input name="printPrice" inputmode="numeric" autocomplete="off" placeholder="По запросу"></label>
+    </div>
+    <label>Описание <textarea name="description" rows="3" maxlength="2000"></textarea></label>
+    <p class="error" role="alert"></p>
+    <div class="actions"><button class="primary" type="submit">Сохранить</button><button class="quiet" type="button" data-close>Отмена</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form id="confirm-form">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text" class="muted"></p>
+    <p class="error" role="alert"></p>
+    <div class="actions"><button class="primary danger" type="submit">Удалить</button><button class="quiet" type="button" data-close autofocus>Отмена</button></div>
+  </form>
+</dialog>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>
