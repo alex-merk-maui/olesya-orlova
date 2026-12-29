@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="preload" href="/olesya-orlova/fonts/prata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/olesya-orlova/site.css">
+<link rel="stylesheet" href="/olesya-orlova/site.css?v=e6a3bb47">
 </head>
 <body data-tone="hero">
 <a class="skip" href="#day">Skip to paintings</a>
@@ -27,7 +27,7 @@
     <a href="/olesya-orlova/#neon">After dark</a>
     <a href="/olesya-orlova/#about">About</a>
   </nav>
-  <button id="open-cart" class="link">Cart <span id="count">0</span></button>
+  <a class="to-account" href="/olesya-orlova/account">Account <span id="count">0</span></a>
   <a class="to-admin" href="/olesya-orlova/admin">Admin</a>
 </header>
 
@@ -134,24 +134,84 @@
 
 <main id="work" hidden></main>
 
-<dialog id="cart" aria-labelledby="cart-title">
-  <div class="dialog-head">
-    <h2 id="cart-title" tabindex="-1" autofocus>Cart</h2>
-    <button id="close-cart" class="link">Close</button>
+<main id="account" class="sheet" hidden>
+  <h1 tabindex="-1">Your account</h1>
+  <p class="lead">Your choices, messages and orders are kept in this browser. There is no sign-in for now.</p>
+  <div class="columns">
+    <div>
+      <section>
+        <h2>Chosen paintings</h2>
+        <p id="chosen-note" role="status"></p>
+        <ul class="chosen"></ul>
+        <div id="chosen-end">
+          <p class="total"><span>Total</span> <strong class="sum"></strong></p>
+          <a class="button" href="/olesya-orlova/pay">Go to payment</a>
+        </div>
+      </section>
+      <section id="orders">
+        <h2>Orders</h2>
+        <p id="orders-note" role="status"></p>
+        <ul id="order-list"></ul>
+      </section>
+    </div>
+    <div>
+      <section id="talk">
+        <h2>Discuss the price</h2>
+        <p>Suggest your price or ask about size and delivery. Olesya replies by email or phone, not in this window.</p>
+        <ul id="messages"></ul>
+        <form id="talk-form">
+          <label>Painting <select name="painting"></select></label>
+          <label>Your price, $ (optional) <input name="offer" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+          <label>Message <textarea name="text" rows="4" maxlength="1500" required></textarea></label>
+          <div class="pair">
+            <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
+            <label>Email or phone <input name="contact" maxlength="150" required></label>
+          </div>
+          <p class="error" role="alert"></p>
+          <button class="button" type="submit">Write the email</button>
+          <p id="talk-note" role="status"></p>
+        </form>
+      </section>
+      <button id="forget" class="link">Clear this account from the browser</button>
+    </div>
   </div>
-  <p id="cart-note" role="status"></p>
-  <ul id="cart-items"></ul>
-  <form id="order">
-    <p class="total" id="total-row"><span>Total</span> <strong id="total"></strong></p>
-    <label>Name <input id="o-name" name="name" autocomplete="name" maxlength="100" required></label>
-    <label>Email or phone <input id="o-contact" name="contact" maxlength="150" required></label>
-    <label>Delivery country <input id="o-country" name="country" autocomplete="country-name" maxlength="100" required></label>
-    <label>Comment <textarea id="o-comment" name="comment" rows="2" maxlength="2000"></textarea></label>
-    <p class="error" role="alert"></p>
-    <button class="button" type="submit">Write the order email</button>
-    <p class="hint">Nothing is charged now. Olesya will write to you to confirm the price, delivery and payment.</p>
-  </form>
-</dialog>
-<script type="module" src="/olesya-orlova/site.js"></script>
+</main>
+
+<main id="pay" class="sheet" hidden>
+  <a class="back" href="/olesya-orlova/account">Your account</a>
+  <h1 tabindex="-1">Payment</h1>
+  <p id="pay-empty">You have not chosen a painting yet. <a href="/olesya-orlova/#day">See the paintings</a></p>
+  <div class="columns" id="pay-body">
+    <form id="order">
+      <h2>Your order</h2>
+      <ul class="chosen"></ul>
+      <p class="total"><span>Total</span> <strong class="sum"></strong></p>
+      <label>Name <input name="name" autocomplete="name" maxlength="100" required></label>
+      <label>Email or phone <input name="contact" maxlength="150" required></label>
+      <label>Delivery country <input name="country" autocomplete="country-name" maxlength="100" required></label>
+      <label>Comment <textarea name="comment" rows="2" maxlength="2000"></textarea></label>
+      <p class="error" role="alert"></p>
+      <button class="button" type="submit">Write the order email</button>
+      <p class="hint">Olesya will write to you to confirm the price and delivery, and to tell you how to pay.</p>
+    </form>
+    <section class="payment" aria-labelledby="payment-title">
+      <h2 id="payment-title">Pay online</h2>
+      <p class="notice">Online payment is not open yet. This is a preview of the page, and nothing will be charged. For now, send the order to Olesya.</p>
+      <fieldset disabled>
+        <legend>Payment method</legend>
+        <label class="method"><input type="radio" name="method" checked> Card</label>
+        <label class="method"><input type="radio" name="method"> PayPal</label>
+        <label>Card number <input placeholder="0000 0000 0000 0000"></label>
+        <div class="pair">
+          <label>Expiry date <input placeholder="MM / YY"></label>
+          <label>Security code <input placeholder="000"></label>
+        </div>
+        <button class="button" type="button" id="pay-now"></button>
+      </fieldset>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="/olesya-orlova/site.js?v=e6a3bb47"></script>
 </body>
 </html>
