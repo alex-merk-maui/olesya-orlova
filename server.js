@@ -195,21 +195,24 @@ function find(list, id) {
 const api = {
   'GET /paintings': () => db.paintings,
 
+  // Вопрос о цене: question и текст в comment.
   // Покупка: items — [{ id, kind: 'original' | 'print' }]. Заявка на картину под заказ: commission и описание в comment.
   'POST /orders': async req => {
     const body = await readJson(req);
-    const commission = body.commission === true;
+    const question = body.question === true;
+    const commission = !question && body.commission === true;
+    const letter = question || commission;
     const customer = {
       name: text(body.name, 'Имя', 100, true),
       contact: text(body.contact, 'Контакт', 150, true),
       country: text(body.country, 'Страна', 100),
-      comment: text(body.comment, 'Комментарий', 2000, commission),
+      comment: text(body.comment, 'Комментарий', 2000, letter),
     };
     const lines = new Map();
-    for (const line of !commission && Array.isArray(body.items) ? body.items.slice(0, 100) : []) {
+    for (const line of !letter && Array.isArray(body.items) ? body.items.slice(0, 100) : []) {
       if (line && typeof line.id === 'string' && ['original', 'print'].includes(line.kind)) lines.set(line.id + ' ' + line.kind, line);
     }
-    if (!commission && !lines.size) throw new HttpError(400, 'Корзина пуста.');
+    if (!letter && !lines.size) throw new HttpError(400, 'Корзина пуста.');
     limit(req, 'order', 10, 10 * 60 * 1000);
     return update(next => {
       const items = [...lines.values()].map(({ id, kind }) => {
@@ -219,10 +222,10 @@ const api = {
       });
       const total = items.reduce((sum, i) => sum + (i.price ?? 0), 0);
       // Покупатель видел другую сумму: цену успели поменять.
-      if (!commission && total !== body.total) throw new HttpError(409, 'Цены изменились.', 'price');
+      if (!letter && total !== body.total) throw new HttpError(409, 'Цены изменились.', 'price');
       const number = (next.lastOrder ?? 0) + 1;
       next.lastOrder = number;
-      next.orders.unshift({ id: randomUUID(), number, created: Date.now(), done: false, commission, ...customer, total, items });
+      next.orders.unshift({ id: randomUUID(), number, created: Date.now(), done: false, commission, question, ...customer, total, items });
       return { number };
     });
   },
@@ -319,7 +322,7 @@ const escapeHtml = value => value.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0
 async function sendPage(res, url) {
   const id = url.startsWith('/work/') ? url.slice(6) : null;
   const painting = db.paintings.find(p => p.id === id);
-  const title = painting ? painting.title + ' by Olesya Orlova' : 'Olesya Orlova, ocean paintings';
+  const title = painting ? painting.title + ' by Olesya Orlova' : { '/account': 'Your account, Olesya Orlova', '/pay': 'Payment, Olesya Orlova' }[url] ?? 'Olesya Orlova, ocean paintings';
   const description = painting
     ? [painting.medium, painting.size, painting.sold ? 'Original sold' : 'Original painting'].filter(Boolean).join(', ')
     : 'Original ocean paintings, glow-in-UV canvases and prints by artist Olesya Orlova.';
@@ -358,7 +361,7 @@ http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Метод не поддерживается.');
     if (url.startsWith('/images/')) return await sendFile(res, IMAGES, url.slice(8), 'public, max-age=86400');
     if (url === '/admin') return await sendFile(res, PUBLIC, 'admin.html', 'no-cache');
-    if (url === '/' || url.startsWith('/work/')) return await sendPage(res, url);
+    if (['/', '/account', '/pay'].includes(url) || url.startsWith('/work/')) return await sendPage(res, url);
     return await sendFile(res, PUBLIC, url.slice(1), /^\/(fonts|img)\//.test(url) ? 'public, max-age=86400' : 'no-cache');
   } catch (err) {
     const status = err.status ?? (err instanceof URIError ? 400 : 500);

@@ -228,7 +228,7 @@ function orderRow(o) {
       el('p', { textContent: o.contact }),
       o.comment && el('p', { className: 'muted', textContent: o.comment })),
     el('div', {},
-      o.commission && el('p', {}, el('strong', { textContent: 'Картина на заказ' })),
+      (o.commission || o.question) && el('p', {}, el('strong', { textContent: o.question ? 'Вопрос о цене' : 'Картина на заказ' })),
       ...o.items.map(i => el('p', { textContent: `${i.title}, ${i.kind === 'print' ? 'принт' : 'оригинал'}, ${i.price ? formatPrice(i.price) : 'цена по запросу'}` })),
       o.total > 0 && el('p', {}, el('strong', { textContent: 'Итого ' + formatPrice(o.total) }))),
     el('div', { className: 'actions' },
